@@ -1,34 +1,35 @@
 # stillfires
 
-Finds Sigma rules that went quiet because the logs changed, not because nothing happened.
+![A fire burns beside a lookout tower at night. The telephone line to the ranger station has snapped.](docs/banner.svg)
 
-A shipper upgrade renames a field, or a parser starts sending `cmd.exe` instead of
-`C:\Windows\System32\cmd.exe`. The rule still loads and still runs. It just never matches again,
-and nothing reports an error. stillfires compares two captures of your logs and tells you which
-rules that happened to.
+A fire lookout who never calls is good news, unless the phone line is down.
 
-[Website](https://github.swayam.li/stillfires/) | [Download](https://github.com/swayam5342/stillfires/releases/latest)
+Sigma rules have the same problem. A log shipper upgrade renames a field, or starts sending
+`mshta.exe` instead of `C:\Windows\System32\mshta.exe`, and a rule that wants `\mshta.exe` never
+matches again. It still loads. It still runs. Nothing errors. If the rule was watching for something
+rare, it was silent before too.
 
-## Install
+stillfires compares old logs with new ones and tells you which rules got cut off.
 
-Download a build for Windows, macOS or Linux from the
-[latest release](https://github.com/swayam5342/stillfires/releases/latest), or use Go 1.23 or later:
+**[See it happen](https://github.swayam.li/stillfires/)**, or **[download it](https://github.com/swayam5342/stillfires/releases/latest)**
+for Windows, macOS or Linux. With Go 1.23 or later:
 
 ```sh
 go install github.com/swayam5342/stillfires/cmd/stillfires@latest
 ```
 
-## Try it
+## Break something safely first
 
-From a clone of this repository, with Go 1.23 or later:
+The repo has two small captures of the same made-up network, before and after its logs changed. From
+a clone:
 
 ```sh
-go build ./cmd/stillfires
-
-./stillfires profile -o baseline.json examples/baseline.jsonl
-./stillfires profile -o current.json  examples/current.jsonl
-./stillfires check -baseline baseline.json -current current.json examples/rules
+stillfires profile -o baseline.json examples/baseline.jsonl
+stillfires profile -o current.json  examples/current.jsonl
+stillfires check -baseline baseline.json -current current.json examples/rules
 ```
+
+Part of what comes back:
 
 ```
 WHAT CHANGED
@@ -45,79 +46,81 @@ BROKEN
         now arrives  mshta.exe
 ```
 
-Neither capture contains `mshta.exe`. The rule had never fired, and it is still reported,
-because it no longer could. `Encoded PowerShell Command` has never fired either, but it still
-could, so it is QUIET and stays out of the findings.
+Neither capture contains `mshta.exe`. That rule has never fired in its life, and stillfires still
+knows it can't. `Encoded PowerShell Command` has never fired either, but it could, so it is only QUIET.
 
-## Verdicts
+## How it knows
 
-| Verdict | Meaning |
-|---|---|
-| BROKEN | Can't fire on the current logs |
-| DEGRADED | Can fire, but misses some of what it used to catch |
-| NOISY | An exclusion stopped working, so expect false positives |
-| SUSPECT | Something looks off, but the evidence is weak |
-| QUIET | Could fire. What it looks for hasn't happened |
-| HEALTHY | Every value it needs is in the current logs (each on its own, not necessarily in one event) |
-| NO_DATA | Fewer than 30 events of the right type in one of the captures |
-| SKIPPED | Unsupported rule, or no stream answers its logsource |
+It doesn't wait for a real fire. It works out how each field was rewritten between the two captures,
+takes a value the rule should catch, rewrites it the same way, and checks whether the rule still
+matches. If no such value was ever logged, it makes one from the rule's own pattern.
 
-## Use it on your logs
+Every rule ends up with one of these:
 
-1. **Pick a config.** It says how Sigma field names map to yours, and which events answer which
-   logsource. Presets: `windows-flat` (NXLog style), `windows-winlogbeat7`, `windows-winlogbeat6`,
-   `windows-evtx`, `cloudtrail`. For anything else, start from one and edit it:
+- **BROKEN**: can't fire on the current logs.
+- **DEGRADED**: can fire, but misses some of what it used to catch.
+- **NOISY**: an exclusion stopped working, so expect false alarms.
+- **SUSPECT**: something looks off, but the evidence is weak.
+- **QUIET**: could fire. What it looks for hasn't happened.
+- **HEALTHY**: every value it needs is in the current logs, though not necessarily in one event.
+- **NO_DATA**: fewer than 30 events of the right type in one of the captures.
+- **SKIPPED**: a kind of rule it doesn't support, or no logs that match the rule's logsource.
 
-   ```sh
-   ./stillfires init -preset windows-winlogbeat7 > stillfires.yml
-   ```
+## Now your own logs
 
-   The mapping must be the one your SIEM really uses. If it differs, the verdicts describe the
-   config and not your SIEM.
+**Pick a config.** It says what your logs call each Sigma field. There are presets for `windows-flat`
+(NXLog style), `windows-winlogbeat7`, `windows-winlogbeat6`, `windows-evtx` and `cloudtrail`. For
+anything else, start from the closest one and edit it:
 
-2. **Profile a period when detections worked**, then profile recent logs with the same command.
-   Logs are JSON, one event per line; arrays, `.gz` and standard input (`-`) also work. A day of
-   each is a good start.
+```sh
+stillfires init -preset windows-winlogbeat7 > stillfires.yml
+```
 
-3. **Check your rules.** `-format json` is for scripts and `-format sarif` for GitHub code
-   scanning. `-all` lists every rule.
+Use the same mapping your SIEM uses. Get this wrong and you'll be grading the config, not the SIEM.
 
-Exit codes: `0` fine, `1` findings at or above `-fail-on` (default `degraded`), `2` the check
-couldn't run or couldn't judge a single rule.
+**Profile twice.** Once on logs from a time you trust, once on recent ones, both with
+`-config stillfires.yml`. A day of each is a good start. It reads JSON, one event per line; arrays,
+`.gz` files and standard input (`-`) work too.
 
-**Profiles contain values from your logs**, such as command lines and user names. They are
-written readable by you only, except on Windows, where they get the permissions of the folder they
-are saved in. Don't commit them.
+**Check your rules.** Add `-all` to list every rule, `-format json` for scripts, or `-format sarif`
+for GitHub code scanning. In CI, exit code `0` means fine, `1` means it found something at or above
+`-fail-on` (`degraded` unless you change it), and `2` means it couldn't run or couldn't judge a single
+rule.
 
-## How well it works
+> [!WARNING]
+> Profiles hold real values from your logs, such as command lines and user names. Don't commit them.
+> They are written readable by you only, except on Windows, where they get the permissions of the
+> folder they are saved in.
 
-I damaged one field of a real log capture in 44 ways and asked which rules broke. The answers come
-from SigmaHQ: each rule's known true-positive event is damaged the same way, and the rule is
-broken if it stops matching. stillfires never sees those events.
+## How often it's wrong
 
-| Kind of change | Rules broken | Caught | Suspect | Missed |
+I damaged one field of a real log capture in 44 different ways and asked which rules broke. SigmaHQ
+supplied the answers: each of its rules comes with an event that should trigger it, so I damaged that
+event the same way and looked at whether the rule still matched. stillfires never saw those events.
+
+| The change was | Rules broken | Caught | Suspect | Missed |
 |---|---|---|---|---|
-| In the built-in catalogue | 1,131 | 99% | 0% | 1% |
-| Not in it at first, later used for tuning | 1,689 | 83% | 10% | 7% |
-| **Never tuned on** | **643** | **46%** | **15%** | **39%** |
+| in its catalogue | 1,131 | 99% | 0% | 1% |
+| new to it, then used for tuning | 1,689 | 83% | 10% | 7% |
+| **never tuned on** | **643** | **46%** | **15%** | **39%** |
 
-- **False alarms:** none of 6,803 checks called a rule BROKEN when its event still matched. With
-  no damage, comparing two different days gave 0 BROKEN, DEGRADED or NOISY across 2,531 rules, and
-  17 SUSPECT.
-- **Expect the last row for surprises.** It is reliable on the usual pipeline changes, and
-  catches about half of the strange ones.
-- "Caught" means BROKEN, DEGRADED or NOISY. A rule served by two log sources is often DEGRADED,
-  because the other source still works.
-- The logs come from a small lab. A real network is messier, so expect more false alarms there.
+The last row is the honest one for surprises. Trust it with the usual pipeline changes, and expect it
+to catch fewer than half of the strange ones. "Caught" means BROKEN, DEGRADED or NOISY.
 
-Full table in [docs/benchmark.txt](docs/benchmark.txt).
+It rarely cries wolf. In 6,803 checks where the rule still matched, it never said BROKEN. Comparing two
+undamaged days across 2,531 rules gave 17 SUSPECT and nothing worse. But those logs came from a small
+lab, and a real network is messier. [All the numbers are here](docs/benchmark.txt).
 
-## Limits
+## What it can't do
 
-- It judges the Sigma rule, not the SPL, KQL or EQL your SIEM runs after conversion.
-- QUIET doesn't mean the rule is good, only that no log change explains the silence.
-- Compare the same environment over time. Two different networks differ for innocent reasons and
-  will produce false findings.
-- Keyword searches, `|expand` placeholders and regexes that RE2 can't compile are treated as working;
-  JSON output marks those rules `partly_evaluated`. Correlation rules and `| count()` are skipped.
-- A change that arrived before your baseline is invisible, because the baseline looks normal.
+- It judges the Sigma rule, not the SPL, KQL or EQL your SIEM made from it.
+- QUIET doesn't mean a rule is good, only that no log change explains the silence.
+- It can't compare two different networks. They differ for innocent reasons and you'll get nonsense.
+- It can't see a change that arrived before your baseline, because the broken logs look normal to it.
+- Correlation rules and `| count()` are skipped. Keyword searches, `|expand` placeholders and regexes
+  that RE2 can't compile are assumed to work, and JSON output marks those rules `partly_evaluated`.
+
+If it misses something on your logs, [tell me](https://github.com/swayam5342/stillfires/issues). A
+made-up event that shows the change is enough. Please don't send real logs.
+
+MIT licensed.
