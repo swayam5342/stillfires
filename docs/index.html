@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stillfires: find Sigma rules your logs have broken</title>
+<meta name="description" content="stillfires compares two captures of your logs and tells you which Sigma detection rules can no longer fire because the log format changed.">
+<link rel="canonical" href="https://github.swayam.li/stillfires/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stillfires: find Sigma rules your logs have broken">
+<meta property="og:description" content="Compares two captures of your logs and tells you which detection rules can no longer fire.">
+<meta property="og:url" content="https://github.swayam.li/stillfires/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="tester.js" defer></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="./">stillfires</a>
+  <nav aria-label="Main"><a href="#install">Install</a><a href="https://github.com/swayam5342/stillfires">Source on GitHub</a></nav>
+</div></header>
+<main>
+<div class="wrap hero">
+  <h1>Would your detection rule still fire?</h1>
+  <p class="lead">When a log format changes, Sigma rules can stop matching without any error. stillfires compares your old and new logs and tells you which rules that happened to.</p>
+  <div class="actions"><a class="button" href="https://github.com/swayam5342/stillfires/releases/latest">Download stillfires</a><a href="#how">See how it works</a></div>
+
+  <div class="tester">
+    <fieldset>
+      <legend>Change the logs</legend>
+      <label><input type="radio" name="change" value="none">No change</label>
+      <label><input type="radio" name="change" value="name" checked>Path cut to file name</label>
+      <label><input type="radio" name="change" value="slash">Backslashes become slashes</label>
+      <label><input type="radio" name="change" value="field">Field renamed</label>
+      <label><input type="radio" name="change" value="lower">Path in lower case</label>
+    </fieldset>
+    <dl class="trace">
+      <dt>The rule looks for</dt><dd class="value">Image ends with \mshta.exe</dd>
+      <dt>The attack now logs</dt><dd class="value" id="event">Image: mshta.exe</dd>
+      <dt>So</dt><dd id="why">The value no longer ends in \mshta.exe.</dd>
+    </dl>
+    <div class="result" role="status">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="wave" cx="120" cy="120" r="104"/><circle class="wave" cx="120" cy="120" r="116"/>
+        <circle cx="120" cy="120" r="90" fill="#e6eeeb" stroke="#a9bdb7" stroke-width="2"/>
+        <circle cx="120" cy="120" r="70" fill="none" stroke="#12312e" stroke-width="9" stroke-dasharray="26 10.65"/>
+        <circle cx="120" cy="120" r="46" fill="#f8fbfa" stroke="#a9bdb7" stroke-width="2"/>
+        <circle class="led" cx="120" cy="120" r="17"/>
+      </svg>
+      <strong id="verdict">Silent. It can’t fire</strong>
+    </div>
+  </div>
+</div>
+
+<section class="plate"><div class="wrap split">
+  <div class="stack"><h2>Silence has two meanings</h2>
+    <p>A rule for a rare attack should be quiet. That makes a broken one easy to miss.</p>
+    <p>stillfires gives every rule a verdict, including rules that have never fired.</p></div>
+  <dl class="verdicts">
+    <div><dt>Broken</dt><dd>Can’t fire on the current logs.</dd></div>
+    <div><dt>Degraded</dt><dd>Can fire, but misses some of what it used to catch.</dd></div>
+    <div><dt>Noisy</dt><dd>An exclusion stopped working, so expect false positives.</dd></div>
+    <div><dt>Suspect</dt><dd>Something looks off, but the evidence is weak.</dd></div>
+    <div><dt>Quiet</dt><dd>Could fire. What it looks for hasn’t happened.</dd></div>
+    <div><dt>Healthy</dt><dd>Every value it needs is in the current logs.</dd></div>
+  </dl>
+</div></section>
+
+<section id="how"><div class="wrap split">
+  <div class="stack"><h2>How it works</h2>
+    <p>It learns how each field was rewritten, applies the same rewrite to a value the rule should catch, and checks whether the rule still matches.</p>
+    <p>Everything runs on your machine, on JSON log files you export.</p></div>
+  <ol class="steps">
+    <li><h3>Profile logs from when the rules worked</h3><p>This records which fields exist and what their values look like.</p><pre tabindex="0"><code>stillfires profile -o baseline.json old.jsonl</code></pre></li>
+    <li><h3>Profile recent logs the same way</h3><p>A day of each is a good start.</p><pre tabindex="0"><code>stillfires profile -o current.json new.jsonl</code></pre></li>
+    <li><h3>Check your rules</h3><p>The report names each change and the rules it hurt. JSON and SARIF output are there for scripts and code scanning.</p><pre tabindex="0"><code>stillfires check -baseline baseline.json \
+  -current current.json rules/
+
+BROKEN
+  Office Starts Mshta [high]
+    - needs Image: *\mshta.exe
+      Image: full path to file name
+        for example  C:\Windows\System32\mshta.exe
+        now arrives  mshta.exe</code></pre></li>
+  </ol>
+</div></section>
+
+<section class="plate"><div class="wrap split">
+  <div class="stack"><h2>What it catches, and what it misses</h2>
+    <p>The benchmark damaged one field of a real log capture in 44 ways, then checked which SigmaHQ rules stopped matching their own test events.</p></div>
+  <div>
+    <table>
+      <thead><tr><th scope="col">Kind of change</th><th scope="col">Rules broken</th><th scope="col">Caught</th><th scope="col">Missed</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">In the built-in catalogue</th><td>1,131</td><td>99%</td><td>1%</td></tr>
+        <tr><th scope="row">Added later, used for tuning</th><td>1,689</td><td>83%</td><td>7%</td></tr>
+        <tr><th scope="row">Never tuned on</th><td>643</td><td>46%</td><td>39%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The rest were marked suspect. In 6,803 checks where the rule still matched, none was called broken. The logs came from a small lab, so expect more false alarms on a real network. <a href="benchmark.txt">Read the full results</a></p>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <h2>Before you rely on it</h2>
+  <ul class="limits">
+    <li>Profiles contain values from your logs, such as command lines and user names. Don’t commit or share them.</li>
+    <li>It checks the Sigma rule, not the query your SIEM runs after conversion.</li>
+    <li>The field mapping must match the one your SIEM uses. Presets cover common Windows shippers and CloudTrail.</li>
+    <li>Compare one environment with itself over time. Two different networks will produce false findings.</li>
+    <li>A change that arrived before your baseline can’t be seen.</li>
+  </ul>
+</div></section>
+
+<section class="plate" id="install"><div class="wrap split">
+  <div class="stack"><h2>Install</h2><p>Builds are available for Windows, macOS and Linux.</p>
+    <p><a class="button" style="display:inline-block" href="https://github.com/swayam5342/stillfires/releases/latest">Download stillfires</a></p></div>
+  <div class="stack"><p>With Go 1.23 or later, you can install it from source instead:</p>
+    <pre tabindex="0"><code>go install github.com/swayam5342/stillfires/cmd/stillfires@latest</code></pre>
+    <p>The <a href="https://github.com/swayam5342/stillfires#readme">README</a> has sample logs and rules to try first.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>stillfires is free under the MIT license.</span><a href="https://github.com/swayam5342/stillfires/issues">Report a problem</a></div></footer>
+</body>
+</html>

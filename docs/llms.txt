@@ -1,0 +1,18 @@
+# stillfires
+
+> stillfires is a command-line tool that finds Sigma detection rules that went quiet because the logs changed, not because nothing happened. It profiles two captures of JSON logs, infers how fields were renamed or rewritten, and reports which rules can no longer match.
+
+## Docs
+
+- [Home page](https://github.swayam.li/stillfires/): what it does, how it works and its limits
+- [README](https://raw.githubusercontent.com/swayam5342/stillfires/main/README.md): usage, verdicts, presets and exit codes
+- [Benchmark](https://github.swayam.li/stillfires/benchmark.txt): full accuracy results
+
+## Source
+
+- [Repository](https://github.com/swayam5342/stillfires): Go source, MIT license
+- [Releases](https://github.com/swayam5342/stillfires/releases): builds for Windows, macOS and Linux
+
+## Optional
+
+- [Example rules and logs](https://github.com/swayam5342/stillfires/tree/main/examples): a small set to try

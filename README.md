@@ -7,9 +7,20 @@ A shipper upgrade renames a field, or a parser starts sending `cmd.exe` instead 
 and nothing reports an error. stillfires compares two captures of your logs and tells you which
 rules that happened to.
 
+[Website](https://github.swayam.li/stillfires/) | [Download](https://github.com/swayam5342/stillfires/releases/latest)
+
+## Install
+
+Download a build for Windows, macOS or Linux from the
+[latest release](https://github.com/swayam5342/stillfires/releases/latest), or use Go 1.23 or later:
+
+```sh
+go install github.com/swayam5342/stillfires/cmd/stillfires@latest
+```
+
 ## Try it
 
-Needs Go 1.23 or later.
+From a clone of this repository, with Go 1.23 or later:
 
 ```sh
 go build ./cmd/stillfires
