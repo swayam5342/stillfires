@@ -1,0 +1,11 @@
+title: PowerShell Script Run
+id: fed21378-e1a7-5d5d-b858-031065dcf567
+status: test
+level: low
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: 'powershell.exe -File'
+  condition: selection

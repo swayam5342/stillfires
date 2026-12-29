@@ -1,0 +1,54 @@
+rules: 2895 for Windows; baseline 50213 events; current 60660 events
+
+No damage
+same capture, split in two         judged 2521: BROKEN=0 DEGRADED=0 NOISY=0 SUSPECT=12 NO_DATA=337 SKIPPED=37 QUIET=2337 HEALTHY=172
+baseline day vs current day        judged 2531: BROKEN=0 DEGRADED=0 NOISY=0 SUSPECT=17 NO_DATA=327 SKIPPED=37 QUIET=2325 HEALTHY=189
+
+Damage one field, compare with ground truth
+mutation                            broke  caught  as BROKEN  suspect   missed  catch   false BROKEN / unharmed
+rename paths                          104     104         96        0        0   100%   0 / 186
+rename CommandLine                    236     236        225        0        0   100%   0 / 14
+drop OriginalFileName                   7       7          0        0        0   100%   0 / 154
+drop Hashes                             0       0          0        0        0      -   0 / 7
+paths: file name only                  97      95         88        0        2    98%   0 / 193
+paths: file name only, half            97      95          0        0        2    98%   0 / 193
+paths: device paths                    13      13          9        0        0   100%   0 / 277
+paths: forward slashes                144     144        138        0        0   100%   0 / 182
+paths: forward slashes, half          144     144          0        0        0   100%   0 / 182
+paths: escaped twice                   60      60         56        0        0   100%   0 / 266
+paths: quoted                          94      94         84        0        0   100%   0 / 196
+paths: lowercased                       0       0          0        0        0      -   0 / 290
+CommandLine: cut at 64                125     125          2        0        0   100%   0 / 125
+CommandLine: lowercased                 1       0          0        0        1     0%   0 / 249
+User: domain removed                    2       2          0        0        0   100%   0 / 5
+paths: vendor prefix                    4       4          3        0        0   100%   0 / 286
+TargetObject: kernel hives              3       2          2        0        1    67%   0 / 48
+IntegrityLevel: SIDs                    0       0          0        0        0      -   0 / 1
+paths: percent-encoded                 98      96         88        2        0    98%   0 / 192
+paths: drive letter lost               13      13          9        0        0   100%   0 / 277
+paths: masked                         103     103         92        0        0   100%   0 / 187
+CommandLine: base64                   234     193        143       38        3    82%   0 / 16
+CommandLine: argv as JSON             138     131         89        1        6    95%   0 / 112
+CommandLine: spaces to +              113     111         89        0        2    98%   0 / 137
+paths: %SystemRoot%                     7       3          3        0        4    43%   0 / 283
+paths: SHA-256                        103     103         88        0        0   100%   0 / 187
+paths: folder only                     99      83         71        2       14    84%   0 / 191
+paths: | as separator                  97      95         88        0        2    98%   0 / 193
+paths: suffix added                    94      94         84        0        0   100%   0 / 196
+TargetObject: long hive names           3       2          2        0        1    67%   0 / 48
+CommandLine: arguments dropped        230     168        106        2       60    73%   0 / 20
+CommandLine: HTML-escaped              10      10          4        0        0   100%   0 / 240
+CommandLine: hex-encoded              234     194        143       38        2    83%   0 / 16
+CommandLine: spaces removed           113       0          0       90       23     0%   0 / 137
+paths: name [folder]                   98      44          8       51        3    45%   0 / 192
+paths: :: as separator                 97      95         88        0        2    98%   0 / 193
+paths: admin share                     13      13          9        0        0   100%   0 / 277
+paths: extension removed               96      31          4       47       18    32%   0 / 194
+CommandLine: PID in front               1       0          0        0        1     0%   0 / 249
+CommandLine: quotes stripped            1       0          0        0        1     0%   0 / 249
+CommandLine: tabs for spaces          111     111         89        0        0   100%   0 / 139
+CommandLine: rot13                    226       0          0        1      225     0%   0 / 24
+
+ALL: kinds in the catalogue          1131    1125        703        0        6    99%   0 / 2853
+ALL: not in it, used for tuning      1689    1399       1099      173      117    83%   0 / 2433
+ALL: not in it, never tuned on        643     294        198       99      250    46%   0 / 1517

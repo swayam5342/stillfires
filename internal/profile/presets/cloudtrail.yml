@@ -1,0 +1,11 @@
+# AWS CloudTrail, one event per line or in the original {"Records": [...]} files.
+
+schema:
+  prefix: ""
+
+streams:
+  - name: aws/cloudtrail
+    logsources:
+      - {product: aws, service: cloudtrail}
+    match: {}
+    split: eventName

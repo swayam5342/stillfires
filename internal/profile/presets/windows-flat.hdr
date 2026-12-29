@@ -1,0 +1,12 @@
+# Windows events with fields at the top level (NXLog, the OTRF Security Datasets).
+#
+# schema: how a Sigma field name becomes a field name in your logs.
+#   An exact entry in fields wins; otherwise prefix is put in front of the name.
+# streams: which events answer which Sigma logsource. The first match wins.
+#   split divides a mixed stream (say, by EventID) so each event type is judged alone.
+
+schema:
+  prefix: ""
+  fields:
+    Provider_Name: SourceName
+

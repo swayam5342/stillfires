@@ -1,0 +1,345 @@
+streams:
+  - name: sysmon/process_creation
+    logsources:
+      - {product: windows, category: process_creation}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 1
+  - name: sysmon/file_change
+    logsources:
+      - {product: windows, category: file_change}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 2
+  - name: sysmon/network_connection
+    logsources:
+      - {product: windows, category: network_connection}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 3
+  - name: sysmon/process_termination
+    logsources:
+      - {product: windows, category: process_termination}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 5
+  - name: sysmon/driver_load
+    logsources:
+      - {product: windows, category: driver_load}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 6
+  - name: sysmon/image_load
+    logsources:
+      - {product: windows, category: image_load}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 7
+  - name: sysmon/create_remote_thread
+    logsources:
+      - {product: windows, category: create_remote_thread}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 8
+  - name: sysmon/raw_access_thread
+    logsources:
+      - {product: windows, category: raw_access_thread}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 9
+  - name: sysmon/process_access
+    logsources:
+      - {product: windows, category: process_access}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 10
+  - name: sysmon/file_event
+    logsources:
+      - {product: windows, category: file_event}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 11
+  - name: sysmon/registry_key
+    logsources:
+      - {product: windows, category: registry_add}
+      - {product: windows, category: registry_delete}
+      - {product: windows, category: registry_event}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 12
+  - name: sysmon/registry_set
+    logsources:
+      - {product: windows, category: registry_set}
+      - {product: windows, category: registry_event}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 13
+  - name: sysmon/registry_rename
+    logsources:
+      - {product: windows, category: registry_rename}
+      - {product: windows, category: registry_event}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 14
+  - name: sysmon/create_stream_hash
+    logsources:
+      - {product: windows, category: create_stream_hash}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 15
+  - name: sysmon/pipe_created
+    logsources:
+      - {product: windows, category: pipe_created}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 17
+  - name: sysmon/pipe_connected
+    logsources:
+      - {product: windows, category: pipe_created}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 18
+  - name: sysmon/dns_query
+    logsources:
+      - {product: windows, category: dns_query}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 22
+  - name: sysmon/file_delete
+    logsources:
+      - {product: windows, category: file_delete}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 23
+  - name: sysmon/process_tampering
+    logsources:
+      - {product: windows, category: process_tampering}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 25
+  - name: sysmon/file_delete_detected
+    logsources:
+      - {product: windows, category: file_delete_detected}
+      - {product: windows, category: file_delete}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 26
+  - name: sysmon/file_block_executable
+    logsources:
+      - {product: windows, category: file_block_executable}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 27
+  - name: sysmon/file_executable_detected
+    logsources:
+      - {product: windows, category: file_executable_detected}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: 29
+  - name: sysmon/wmi_event
+    logsources:
+      - {product: windows, category: wmi_event}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+      EventID: [19, 20, 21]
+    split: EventID
+  - name: sysmon/other
+    logsources:
+      - {product: windows, category: sysmon_status}
+      - {product: windows, category: sysmon_error}
+      - {product: windows, service: sysmon}
+    match:
+      Channel: Microsoft-Windows-Sysmon/Operational
+    split: EventID
+  - name: security/process_creation
+    logsources:
+      - {product: windows, category: process_creation}
+      - {product: windows, service: security}
+    match:
+      Channel: Security
+      EventID: 4688
+    fields: {Image: NewProcessName, ParentImage: ParentProcessName}
+  - name: powershell/ps_module
+    logsources:
+      - {product: windows, category: ps_module}
+      - {product: windows, service: powershell}
+    match:
+      Channel: [Microsoft-Windows-PowerShell/Operational, PowerShellCore/Operational]
+      EventID: 4103
+  - name: powershell/ps_script
+    logsources:
+      - {product: windows, category: ps_script}
+      - {product: windows, service: powershell}
+    match:
+      Channel: [Microsoft-Windows-PowerShell/Operational, PowerShellCore/Operational]
+      EventID: 4104
+  - name: powershell-classic/ps_classic_start
+    logsources:
+      - {product: windows, category: ps_classic_start}
+      - {product: windows, service: powershell-classic}
+    match:
+      Channel: "Windows PowerShell"
+      EventID: 400
+  - name: powershell-classic/ps_classic_provider_start
+    logsources:
+      - {product: windows, category: ps_classic_provider_start}
+      - {product: windows, service: powershell-classic}
+    match:
+      Channel: "Windows PowerShell"
+      EventID: 600
+  - name: powershell-classic/ps_classic_script
+    logsources:
+      - {product: windows, category: ps_classic_script}
+      - {product: windows, service: powershell-classic}
+    match:
+      Channel: "Windows PowerShell"
+      EventID: 800
+  - name: powershell
+    logsources:
+      - {product: windows, service: powershell}
+    match:
+      Channel: [Microsoft-Windows-PowerShell/Operational, PowerShellCore/Operational]
+    split: EventID
+  - name: powershell-classic
+    logsources:
+      - {product: windows, service: powershell-classic}
+    match:
+      Channel: "Windows PowerShell"
+    split: EventID
+  - name: security
+    logsources:
+      - {product: windows, service: security}
+    match:
+      Channel: Security
+    split: EventID
+  - name: system
+    logsources:
+      - {product: windows, service: system}
+    match:
+      Channel: System
+    split: EventID
+  - name: application
+    logsources:
+      - {product: windows, service: application}
+    match:
+      Channel: Application
+    split: EventID
+  - name: ntlm
+    logsources:
+      - {product: windows, service: ntlm}
+    match:
+      Channel: Microsoft-Windows-NTLM/Operational
+    split: EventID
+  - name: taskscheduler
+    logsources:
+      - {product: windows, service: taskscheduler}
+    match:
+      Channel: Microsoft-Windows-TaskScheduler/Operational
+    split: EventID
+  - name: wmi
+    logsources:
+      - {product: windows, service: wmi}
+    match:
+      Channel: Microsoft-Windows-WMI-Activity/Operational
+    split: EventID
+  - name: windefend
+    logsources:
+      - {product: windows, service: windefend}
+    match:
+      Channel: "Microsoft-Windows-Windows Defender/Operational"
+    split: EventID
+  - name: bits-client
+    logsources:
+      - {product: windows, service: bits-client}
+    match:
+      Channel: Microsoft-Windows-Bits-Client/Operational
+    split: EventID
+  - name: codeintegrity-operational
+    logsources:
+      - {product: windows, service: codeintegrity-operational}
+    match:
+      Channel: Microsoft-Windows-CodeIntegrity/Operational
+    split: EventID
+  - name: appxdeployment-server
+    logsources:
+      - {product: windows, service: appxdeployment-server}
+    match:
+      Channel: Microsoft-Windows-AppXDeploymentServer/Operational
+    split: EventID
+  - name: firewall-as
+    logsources:
+      - {product: windows, service: firewall-as}
+    match:
+      Channel: "Microsoft-Windows-Windows Firewall With Advanced Security/Firewall"
+    split: EventID
+  - name: dns-client
+    logsources:
+      - {product: windows, service: dns-client}
+    match:
+      Channel: "Microsoft-Windows-DNS Client Events/Operational"
+    split: EventID
+  - name: terminalservices-localsessionmanager
+    logsources:
+      - {product: windows, service: terminalservices-localsessionmanager}
+    match:
+      Channel: Microsoft-Windows-TerminalServices-LocalSessionManager/Operational
+    split: EventID
+  - name: printservice-operational
+    logsources:
+      - {product: windows, service: printservice-operational}
+    match:
+      Channel: Microsoft-Windows-PrintService/Operational
+    split: EventID
+  - name: printservice-admin
+    logsources:
+      - {product: windows, service: printservice-admin}
+    match:
+      Channel: Microsoft-Windows-PrintService/Admin
+    split: EventID
+  - name: smbclient-security
+    logsources:
+      - {product: windows, service: smbclient-security}
+    match:
+      Channel: Microsoft-Windows-SmbClient/Security
+    split: EventID
+  - name: capi2
+    logsources:
+      - {product: windows, service: capi2}
+    match:
+      Channel: Microsoft-Windows-CAPI2/Operational
+    split: EventID
+  - name: lsa-server
+    logsources:
+      - {product: windows, service: lsa-server}
+    match:
+      Channel: Microsoft-Windows-LSA/Operational
+    split: EventID
+  - name: msexchange-management
+    logsources:
+      - {product: windows, service: msexchange-management}
+    match:
+      Channel: "MSExchange Management"
+    split: EventID

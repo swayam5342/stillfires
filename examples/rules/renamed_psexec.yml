@@ -1,0 +1,13 @@
+title: PsExec Service, Renamed or Not
+id: eb34fdc2-f3f6-56cf-9092-2b879f0f1d40
+status: test
+level: medium
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  by_name:
+    CommandLine|contains: 'PSEXESVC'
+  by_metadata:
+    OriginalFileName: 'psexesvc.exe'
+  condition: 1 of by_*

@@ -1,0 +1,15 @@
+# Windows events from evtx_dump or evtx2json (Event.System, Event.EventData).
+#
+# schema: how a Sigma field name becomes a field name in your logs.
+#   An exact entry in fields wins; otherwise prefix is put in front of the name.
+# streams: which events answer which Sigma logsource. The first match wins.
+#   split divides a mixed stream (say, by EventID) so each event type is judged alone.
+
+schema:
+  prefix: Event.EventData.
+  fields:
+    Channel: Event.System.Channel
+    EventID: Event.System.EventID
+    Provider_Name: "Event.System.Provider.#attributes.Name"
+    Computer: Event.System.Computer
+

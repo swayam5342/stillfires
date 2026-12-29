@@ -1,0 +1,6 @@
+/stillfires
+/driftbench
+*.profile.json
+*.json.gz
+/data/
+/DESIGN.md

@@ -1,0 +1,15 @@
+title: Shell Started by a Service
+id: 420816c8-e6e4-588e-96dd-c85b5aadd631
+status: test
+level: medium
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|startswith: 'powershell'
+    User|endswith: '\SYSTEM'
+  filter_inventory:
+    Image|endswith: '\powershell.exe'
+    CommandLine|endswith: 'inventory.ps1'
+  condition: selection and not 1 of filter_*
